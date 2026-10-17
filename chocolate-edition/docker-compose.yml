@@ -1,0 +1,75 @@
+services:
+  mc-chocolate:
+    image: itzg/minecraft-server:java17
+    container_name: mc-chocolate-server
+    restart: unless-stopped
+    
+    ports:
+      - "25566:25565"
+    
+    environment:
+      EULA: "TRUE"
+      
+      # Version de Minecraft y Forge
+      TYPE: "FORGE"
+      VERSION: "1.19.2"
+      FORGE_VERSION: "43.5.0"
+      
+      # Recursos - 6GB para 351 mods
+      MEMORY: "6G"
+      USE_AIKAR_FLAGS: "true"
+      
+      # Config del servidor
+      MOTD: "§6§lChocolate Edition§r\n§eServidor Modded - v1.9.3"
+      
+      # RCON para administracion
+      ENABLE_RCON: "true"
+      RCON_PASSWORD_FILE: /run/secrets/rcon_password
+      RCON_PORT: "25575"
+      
+      # Performance
+      MAX_TICK_TIME: "120000"
+      VIEW_DISTANCE: "10"
+      SIMULATION_DISTANCE: "8"
+      MAX_PLAYERS: "20"
+      
+      # No descargar mods - ya los tenemos locales
+      REMOVE_OLD_MODS: "false"
+      
+    volumes:
+      - ./data:/data
+    
+    healthcheck:
+      test: mc-health
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+      start_interval: 10s
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '3.0'
+          memory: 8G
+        reservations:
+          cpus: '1.0'
+          memory: 6G
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+        compress: "true"
+    
+    secrets:
+      - rcon_password
+    
+    labels:
+      - "minecraft.server=chocolate-edition"
+      - "minecraft.version=1.19.2"
+
+secrets:
+  rcon_password:
+    file: ./secrets/rcon_password.txt

@@ -1,0 +1,66 @@
+# =============================================================================
+# Servidor Minecraft LOCAL (esta Mac hace de servidor)
+# Arrancar:   docker compose -f docker-compose.local.yml up -d
+# Ver logs:   docker compose -f docker-compose.local.yml logs -f mc-server
+# Parar:      docker compose -f docker-compose.local.yml down
+# =============================================================================
+# IMPORTANTE: a diferencia de docker-compose.yml, este archivo NO descarga el
+# modpack de Modrinth ni borra mods (sin MODRINTH_MODPACK / REMOVE_OLD_MODS).
+# Usa los 113 mods que ya estan en data/mods tal cual, para no romper el mundo.
+# =============================================================================
+
+services:
+  mc-server:
+    image: itzg/minecraft-server:java21
+    container_name: maztech-cobblemon-1.21
+    restart: unless-stopped
+    stop_grace_period: 2m
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: "FABRIC"
+      VERSION: "1.21.1"
+      MEMORY: "4G"
+      USE_AIKAR_FLAGS: "true"
+      # El MOTD y el resto de la configuracion viven en data/server.properties
+      # y no se tocan desde aqui.
+    volumes:
+      - ./data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+    healthcheck:
+      test: mc-health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 5m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - mc-network
+
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:latest
+    container_name: playit-tunnel
+    restart: unless-stopped
+    depends_on:
+      - mc-server
+    environment:
+      SECRET_KEY: ${PLAYIT_SECRET_KEY}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - mc-network
+
+networks:
+  mc-network:
+    driver: bridge

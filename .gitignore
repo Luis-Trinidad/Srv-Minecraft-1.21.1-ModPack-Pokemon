@@ -1,0 +1,40 @@
+# =============================================================================
+# .gitignore - Servidor Minecraft MazTech
+# Nunca subir secretos, datos de jugadores, mundos ni binarios pesados
+# =============================================================================
+
+# --- Secretos y credenciales ---
+.env
+.env.local
+data/.rcon-cli.yaml
+data/.rcon-cli.env
+**/.rcon-cli.yaml
+**/.rcon-cli.env
+**/secrets/
+
+# --- Datos del servidor (mundo, jugadores, logs, configs con datos) ---
+data/
+chocolate-edition/data/
+
+# --- Backups y paquetes grandes ---
+backups/
+pack-para-amigos/
+*.tar.gz
+*.zip
+
+# --- Binarios pesados (mods, launchers, libs) ---
+*.jar
+
+# --- Logs y reportes ---
+*.log
+*.log.gz
+logs/
+crash-reports/
+debug/
+
+# --- Estado de herramientas / sistema ---
+.DS_Store
+__MACOSX/
+.mimosa/
+.v2c/
+.video_agent/

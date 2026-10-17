@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Instalación MazTech Cobblemon Server</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f0f2f5;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      h1 {
+        color: #2c3e50;
+        text-align: center;
+      }
+      h2 {
+        color: #34495e;
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 10px;
+      }
+      .btn {
+        display: inline-block;
+        background: #3498db;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        margin: 5px 0;
+        font-weight: bold;
+      }
+      .btn:hover {
+        background: #2980b9;
+      }
+      .btn-green {
+        background: #27ae60;
+      }
+      .btn-green:hover {
+        background: #219150;
+      }
+      .step {
+        margin-bottom: 15px;
+      }
+      code {
+        background: #eee;
+        padding: 2px 5px;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🚀 MazTech Cobblemon Setup</h1>
+
+    <div class="card">
+      <h2>1️⃣ Instalar Minecraft Fabric</h2>
+      <p>
+        Necesitas el instalador oficial de Fabric para la versión
+        <strong>1.21.1</strong>.
+      </p>
+      <a
+        href="https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.0.1/fabric-installer-1.0.1.jar"
+        class="btn"
+        target="_blank"
+        >Descargar Instalador (.jar)</a
+      >
+      <p>
+        <small>Ejecútalo, elige "Client", versión "1.21.1" e instala.</small>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2️⃣ Descargar Mods (Versiones Exactas)</h2>
+      <p>
+        Descarga estos archivos y pégalos en
+        <code>%appdata%/.minecraft/mods</code>:
+      </p>
+
+      <div class="step">
+        <strong>🔩 Fabric API (0.116.7+1.21.1)</strong><br />
+        <a
+          href="https://cdn.modrinth.com/data/P7dR8mSH/versions/m6zu1K31/fabric-api-0.116.7%2B1.21.1.jar"
+          class="btn btn-green"
+          target="_blank"
+          >Descargar Fabric API</a
+        >
+      </div>
+
+      <div class="step">
+        <strong>🐢 Cobblemon (1.7.1 para 1.21.1)</strong><br />
+        <a
+          href="https://cdn.modrinth.com/data/MdwFAVRL/versions/s64m1opn/Cobblemon-fabric-1.7.1%2B1.21.1.jar"
+          class="btn btn-green"
+          target="_blank"
+          >Descargar Cobblemon</a
+        >
+      </div>
+
+      <div class="step">
+        <strong>🎰 Bloos Gacha Machine (1.1.1 para 1.21.1)</strong><br />
+        <a
+          href="https://cdn.modrinth.com/data/Y2r6rBf1/versions/24q82Bbf/gachamachine-1.1.1.jar"
+          class="btn btn-green"
+          target="_blank"
+          >Descargar Gacha Machine</a
+        >
+      </div>
+
+      <div class="step">
+        <strong>📜 Mod Menu</strong> (Opcional)<br />
+        <a
+          href="https://cdn.modrinth.com/data/mOgUt4GM/versions/8s34sKqW/modmenu-11.0.3.jar"
+          class="btn btn-green"
+          target="_blank"
+          >Descargar Mod Menu</a
+        >
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3️⃣ Conexión Online (Playit.gg)</h2>
+      <p>Para que tu amigo entre, necesitamos configurar el túnel.</p>
+      <ol>
+        <li>
+          Entra a
+          <a href="https://playit.gg/login" target="_blank">Playit.gg</a> y crea
+          una cuenta.
+        </li>
+        <li>Ve al Dashboard y dale a "Add Agent".</li>
+        <li>Selecciona "Docker" (o copia el Secret Key).</li>
+        <li><strong>¡Pásame ese Secret Key por el chat!</strong></li>
+      </ol>
+    </div>
+  </body>
+</html>

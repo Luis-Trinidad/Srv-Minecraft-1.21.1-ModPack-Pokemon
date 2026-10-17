@@ -1,0 +1,97 @@
+services:
+  mc-server:
+    image: itzg/minecraft-server:java21
+    container_name: ${CONTAINER_NAME:-maztech-cobblemon-vps}
+    restart: unless-stopped
+    
+    ports:
+      - "${SERVER_PORT:-25565}:25565"
+      # RCON solo expuesto localmente para seguridad
+      - "127.0.0.1:${RCON_PORT:-25575}:25575"
+    
+    environment:
+      # EULA
+      EULA: "${EULA:-TRUE}"
+      
+      # Configuración de Modpack
+      MODPACK_PLATFORM: ${MODPACK_PLATFORM:-MODRINTH}
+      MODRINTH_MODPACK: ${MODRINTH_MODPACK:-cobbleverse}
+      REMOVE_OLD_MODS: "${REMOVE_OLD_MODS:-true}"
+      
+      # Memory
+      MEMORY: ${MEMORY:-4G}
+      
+      # JVM Flags - En VPS Linux usamos Aikar flags para mejor performance
+      USE_AIKAR_FLAGS: "${USE_AIKAR_FLAGS:-true}"
+      JVM_OPTS: ${JVM_OPTS:--Xms4G -Xmx4G -XX:+UseG1GC -Djava.net.preferIPv4Stack=true}
+      
+      # RCON - Control remoto seguro
+      ENABLE_RCON: "${ENABLE_RCON:-true}"
+      RCON_PORT: ${RCON_PORT:-25575}
+      RCON_PASSWORD: ${RCON_PASSWORD:-cambia_esto}
+      
+      # Configuración del mundo
+      LEVEL: ${LEVEL:-world}
+      LEVEL_TYPE: ${LEVEL_TYPE:-DEFAULT}
+      SEED: ${SEED:-}
+      GAMEMODE: ${GAMEMODE:-survival}
+      DIFFICULTY: ${DIFFICULTY:-normal}
+      HARDCORE: "${HARDCORE:-false}"
+      MAX_PLAYERS: ${MAX_PLAYERS:-20}
+      VIEW_DISTANCE: ${VIEW_DISTANCE:-10}
+      SIMULATION_DISTANCE: ${SIMULATION_DISTANCE:-10}
+      
+      # Mensaje y apariencia
+      MOTD: ${MOTD:-"Servidor Minecraft VPS"}
+      
+      # Seguridad
+      ONLINE_MODE: "${ONLINE_MODE:-true}"
+      ENABLE_WHITELIST: "${ENABLE_WHITELIST:-false}"
+      OPS: ${OPS:-}
+      
+      # Backups
+      BACKUPS: "${BACKUPS:-true}"
+      BACKUP_INTERVAL: ${BACKUP_INTERVAL:-24h}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-7}
+      
+      # Network
+      PREFER_IPV4: "${PREFER_IPV4:-true}"
+      
+      # Logging
+      DEBUG: "${DEBUG:-false}"
+      
+      # Otros
+      MAX_TICK_TIME: ${MAX_TICK_TIME:-60000}
+      
+    volumes:
+      # Usar Docker volume en vez de bind mount para mejor I/O en VPS
+      - mc-data:/data
+      # O si prefieres bind mount (más fácil de acceder):
+      # - ./data:/data
+    
+    # Healthcheck para monitorear que el servidor responde
+    healthcheck:
+      test: mc-health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # Límites de recursos (recomendado para VPS)
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT:-5G}
+        reservations:
+          memory: ${MEMORY:-4G}
+    
+    networks:
+      - mc-network
+
+volumes:
+  mc-data:
+    driver: local
+
+networks:
+  mc-network:
+    driver: bridge

@@ -1,0 +1,124 @@
+version: "3.8"
+
+services:
+  mc-server:
+    image: itzg/minecraft-server:java21
+    container_name: maztech-cobblemon-1.21
+    restart: unless-stopped
+    
+    # SEGURIDAD: No exponer publicamente si usas Playit
+    # Si necesias acceso directo, descomenta y configura UFW
+    # ports:
+    #   - "127.0.0.1:25565:25565"  # Solo localhost
+    
+    environment:
+      EULA: "TRUE"
+      MODPACK_PLATFORM: MODRINTH
+      MODRINTH_MODPACK: cobbleverse
+      REMOVE_OLD_MODS: "true"
+      
+      # CRITICO: Deshabilitar debug en produccion
+      DEBUG: "false"
+      
+      MEMORY: "4G"
+      USE_AIKAR_FLAGS: "false"
+      JVM_OPTS: "-Xms4G -Xmx4G -XX:+UseG1GC -Djava.net.preferIPv4Stack=true"
+      
+      # MEDIO: MOTD generico sin info identificable
+      MOTD: "\u00A7f\u00A7lServer\n\u00A7eWelcome!"
+      
+      # RCON seguro (opcional)
+      # ENABLE_RCON: "true"
+      # RCON_PASSWORD_FILE: /run/secrets/rcon_password
+      # RCON_PORT: 25575
+    
+    env_file:
+      - .env
+    
+    volumes:
+      - ./data:/data
+    
+    networks:
+      - mc-network
+    
+    # ===== HARDENING =====
+    
+    # Ejecutar como usuario no-root
+    # Preparar previamente: chown -R 1000:1000 ./data
+    user: "1000:1000"
+    
+    # Filesystem de solo lectura
+    read_only: true
+    
+    # Directorios temporales en memoria
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+    
+    # Prevenir escalacion de privilegios
+    security_opt:
+      - no-new-privileges:true
+    
+    # Capabilities minimas necesarias
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    
+    # Limites de recursos
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 6G
+          pids: 200
+        reservations:
+          cpus: '1.0'
+          memory: 4G
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD-SHELL", "mc-status localhost 25565 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:latest
+    container_name: playit-tunnel
+    restart: unless-stopped
+    depends_on:
+      - mc-server
+    
+    environment:
+      # Usar variable desde .env
+      SECRET_KEY: ${PLAYIT_SECRET_KEY}
+    
+    # SEGURIDAD: Sin volumenes compartidos innecesarios
+    # playit no necesita acceso a /data del servidor
+    
+    networks:
+      - mc-network
+    
+    # ===== HARDENING =====
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=50m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+          pids: 50
+
+networks:
+  mc-network:
+    driver: bridge
+    internal: false  # Cambiar a true si no necesitas outbound desde mc-server

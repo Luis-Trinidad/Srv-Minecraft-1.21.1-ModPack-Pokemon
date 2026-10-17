@@ -1,0 +1,58 @@
+services:
+  mc-server:
+    image: itzg/minecraft-server:java21
+    container_name: maztech-cobblemon-1.21
+    restart: unless-stopped
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      # Configuración de Modpack (Cobbleverse - Estilo Rubius)
+      # Esto descarga automáticamente el pack completo con Gachapon y configuraciones
+      MODPACK_PLATFORM: MODRINTH
+      MODRINTH_MODPACK: cobbleverse
+
+      # Deja que el modpack decida la versión de Minecraft y Fabric
+      # VERSION: "1.21.1"
+      # TYPE: "FABRIC"
+
+      # Usamos MODRINTH_MODS para que busque por nombre (Slug)
+      # Esto es mucho más estable que poner links directos
+      # MODRINTH_PROJECTS: cobblemon,fabric-api,architectury-api,fabric-language-kotlin,cobblemon-gacha-machine,modmenu,lithium,ferrite-core,krypton,memoryleakfix
+
+      # Forzamos que coincida con la versión del server
+      # MODRINTH_ALLOWED_VERSION_TYPE: release
+      REMOVE_OLD_MODS: "true"
+      DEBUG: "true"
+
+      MEMORY: "4G"
+
+      # Ajustes seguros para M4
+      USE_AIKAR_FLAGS: "false"
+      JVM_OPTS: "-Xms4G -Xmx4G -XX:+UseG1GC -Djava.net.preferIPv4Stack=true"
+
+      MOTD: "§f§lMAZATLAN §c§lPOKEMON\n§e¡Jálate en la pulmonía por los shinys, pariente! 🤠🍤"
+
+    volumes:
+      - ./data:/data
+
+    networks:
+      - mc-network
+
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:latest
+    container_name: playit-tunnel
+    restart: unless-stopped
+    depends_on:
+      - mc-server
+    environment:
+      # La clave vive en .env (ver .env.template) - nunca hardcodearla aqui
+      SECRET_KEY: ${PLAYIT_SECRET_KEY}
+    volumes:
+      - ./data:/data
+    networks:
+      - mc-network
+
+networks:
+  mc-network:
+    driver: bridge
